@@ -16,7 +16,7 @@ class User(Base):
 
     sub_days: Mapped[int] = mapped_column(Integer)
 
-    language: Mapped[str] = mapped_column(String)
+    language: Mapped[str] = mapped_column(String, nullable=True)
 
 
 

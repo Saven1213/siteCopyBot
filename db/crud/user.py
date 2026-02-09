@@ -24,3 +24,35 @@ async def get_user(tg_id: int):
         user = res.scalar_one_or_none()
 
         return user
+
+async def change_or_add_language(tg_id: int, language: str):
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        if user:
+            user.language = language
+        else:
+            user = User(
+                tg_id=tg_id,
+                sub_days=0,
+                tokens=0,
+                language=language
+            )
+            session.add(user)
+
+        await session.commit()
+
+async def get_tokens(tg_id: int):
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        return user.tokens if user else 0
+
+async def get_sub(tg_id: int):
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        return user.sub_days if user else 0
