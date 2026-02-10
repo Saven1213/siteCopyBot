@@ -56,3 +56,12 @@ async def get_sub(tg_id: int):
         user = res.scalar_one_or_none()
 
         return user.sub_days if user else 0
+
+async def reduce_tokens(tg_id: int, amount: int):
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        if user:
+            user.tokens = max(user.tokens - amount, 0)
+            await session.commit()

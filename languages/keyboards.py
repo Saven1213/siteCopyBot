@@ -75,13 +75,39 @@ async def get_insufficient_keyboard(lang) -> InlineKeyboardMarkup:
     insufficient_keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text=texts.get('deposit'), callback_data="deposit_funds")
+                InlineKeyboardButton(text=texts.get('deposit'), callback_data="deposit")
             ]
         ]
     )
 
     return insufficient_keyboard
 
-# async def get_paid_menu_keyboard(lang) -> InlineKeyboardMarkup:
+async def get_profile_keyboard(lang) -> InlineKeyboardMarkup:
+    """
+    Возвращает клавиатуру для профиля.
+    """
+
+    languages = {
+        "ru": {'back': 'Назад', 'deposit': 'Пополнить баланс'},
+        "en": {'back': 'Back', 'deposit': 'Deposit funds'},
+        "pt": {'back': 'Voltar', 'deposit': 'Depositar fundos'},
+        "fr": {'back': 'Retour', 'deposit': 'Déposer des fonds'},
+        "it": {'back': 'Indietro', 'deposit': 'Deposita fondi'},
+    }
+
+    texts = languages.get(lang, languages['en'])
+
+    profile_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=texts.get('deposit'), callback_data="deposit")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('back'), callback_data="main_menu")
+            ]
+        ]
+    )
+
+    return profile_keyboard
 
 
