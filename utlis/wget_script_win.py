@@ -2,6 +2,7 @@ import asyncio
 from pathlib import Path
 import shutil
 import logging
+import aiohttp
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -12,12 +13,19 @@ SITES_DIR = WIN_BASE_DIR / "sites"
 SITES_DIR.mkdir(exist_ok=True)
 
 
-async def copy_site(url: str, tg_id: int) -> Path:
+
+
+async def copy_site(url: str, tg_id: int):
     user_dir = SITES_DIR / f"{tg_id}-site"
     user_dir.mkdir(exist_ok=True)
 
     # logger.info(f"[COPY] Start copying {url}")
     # logger.info(f"[COPY] Target dir: {user_dir}")
+
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url, ssl=False) as response:
+            if response.status == 401:
+                return {401 : "auth_required"}
 
     wsl_path = f"/mnt/c/Users/andre/PycharmProjects/copySiteBot/sites/{tg_id}-site"
 

@@ -1,6 +1,7 @@
 import os
 
 import shutil
+from datetime import datetime
 from pathlib import Path
 from aiogram.types import FSInputFile
 
@@ -84,6 +85,55 @@ async def start(message: Message):
         keyboard = await keyboards.get_main_menu_keyboard(lang)
 
         await message.answer(text, reply_markup=keyboard)
+
+@router.callback_query(F.data == 'main')
+async def main_page(callback: CallbackQuery):
+
+    tg_id = callback.from_user.id
+
+    user = await get_user(tg_id)
+
+    if not user:
+        text = "Choose language / Выберите язык"
+
+
+        keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="English", callback_data="lang_en")
+                ],
+                [
+                    InlineKeyboardButton(text="Русский", callback_data="lang_ru")
+                ],
+                [
+                    InlineKeyboardButton(text="Português", callback_data="lang_pt")
+                ],
+                [
+                    InlineKeyboardButton(text="Français", callback_data="lang_fr")
+                ],
+                [
+                    InlineKeyboardButton(text="Italiano", callback_data="lang_it")
+                ]
+            ]
+        )
+        await callback.message.answer(text, reply_markup=keyboard)
+
+    else:
+        lang = user.language if user.language else 'en'
+        if lang == 'en':
+            text = texts.main_menu_text['en']
+        elif lang == 'ru':
+            text = texts.main_menu_text['ru']
+        elif lang == 'pt':
+            text = texts.main_menu_text['pt']
+        elif lang == 'fr':
+            text = texts.main_menu_text['fr']
+        else:
+            text = texts.main_menu_text['it']
+
+        keyboard = await keyboards.get_main_menu_keyboard(lang)
+
+        await callback.message.answer(text, reply_markup=keyboard)
 
 
 
@@ -170,6 +220,9 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
     data = await state.get_data()
     lang = data.get('lang', 'en')
 
+    user = await get_user(message.from_user.id)
+
+
     url = message.text
 
 
@@ -187,8 +240,16 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
 
     try:
         # logger.info("[HANDLER] Starting copy flow")
+        if user.sub_days <= 0:
+            await reduce_tokens(message.from_user.id, 1)
 
         site_dir = await copy_site(url, message.from_user.id)
+        if site_dir == {401 : "auth_required"}:
+            text = texts.auth_required_text.get(lang, texts.auth_required_text['en'])
+            await message.answer(text)
+            await bot.delete_message(chat_id=message.from_user.id, message_id=load_text.message_id)
+            await add_tokens(message.from_user.id, 1)
+            return
         # logger.info(f"[HANDLER] Copy finished: {site_dir}")
 
         zip_path = zip_site(site_dir)
@@ -213,9 +274,9 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
         await add_site(
             tg_id=message.from_user.id,
             url=url,
-            date=msg.date,
+            date=datetime.utcnow(),
             message_id=msg.message_id,
-            status=True
+            status='active'
         )
 
         # logger.info("[HANDLER] Cleaning up files")
@@ -224,7 +285,7 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
         zip_path.unlink(missing_ok=True)
 
         await bot.delete_message(chat_id=message.from_user.id, message_id=load_text.message_id)
-        await reduce_tokens(message.from_user.id, 1)
+
 
     except Exception as e:
         logger.exception("[HANDLER] ERROR OCCURRED")
@@ -233,7 +294,7 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
 #ДЛЯ ЛИНУКСА
 
 # @router.message(CopyState.waiting_for_url)
-# async def process_url(message: Message, state: FSMContext):
+# async def process_url(message: Message, state: FSMContext, bot: Bot):
 #     url = message.text.strip()
 #     user = await get_user(message.from_user.id)
 #     lang = user.language if user and user.language else 'en'
@@ -248,6 +309,9 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
 #     status_msg = await message.answer(loading_text)
 #
 #     try:
+#         if user.sub_days <= 0:
+#             await reduce_tokens(message.from_user.id, 1)
+#
 #         site_dir = await copy_site(url, message.from_user.id)
 #         zip_path = zip_site(site_dir)
 #         caption = texts.site_copied_text.get(lang, texts.site_copied_text['en'])
@@ -256,15 +320,15 @@ async def process_url(message: Message, state: FSMContext, bot: Bot):
 #             caption=caption
 #         )
 #
-#         await add_site(tg_id=message.from_user.id, url=url, date=msg.date, message_id=msg.message_id, status=True)
+#         await add_site(tg_id=message.from_user.id, url=url, date=datetime.utcnow(), message_id=msg.message_id, status='active')
 #
 #
 #         # 🧹 очистка
 #         shutil.rmtree(site_dir, ignore_errors=True)
 #         zip_path.unlink(missing_ok=True)
 #
-#         await status_msg.delete()
-#         await reduce_tokens(message.from_user.id, 1)
+#         await bot.delete_message(chat_id=message.from_user.id, message_id=status_msg.message_id)
+#
 #     except Exception as e:
 #         print("WGET ERROR:", e)
 #         await message.answer(texts.copy_error_text.get(lang, texts.copy_error_text['en']))
@@ -399,12 +463,15 @@ async def process_token_amount(message: Message, state: FSMContext):
             text = texts.invalid_token_amount_text.get(lang, texts.invalid_token_amount_text['en'])
             await message.answer(text)
             return
+
+
     except ValueError:
         user = await get_user(message.from_user.id)
         lang = user.language if user and user.language else 'en'
         text = texts.invalid_token_amount_text.get(lang, texts.invalid_token_amount_text['en'])
         await message.answer(text)
         return
+
 
     amount = int(amount_text)
 
@@ -415,7 +482,7 @@ async def process_token_amount(message: Message, state: FSMContext):
     amount_text = f'{price}-USD' if price <= 200 else f'{price}-RUB'
 
     text = await texts.pay_sub_yoomoney(lang, amount_text)
-
+    await state.clear()
     await message.answer(text, reply_markup=keyboard)
 
 
@@ -520,6 +587,53 @@ async def if_success(message: Message):
         keyboard = await keyboards.get_main_menu_keyboard(lang)
 
         await message.answer(text, reply_markup=keyboard)
+
+#SETTINGS
+
+@router.callback_query(F.data == "settings")
+async def settings_handler(callback: CallbackQuery):
+    tg_id = callback.from_user.id
+    user = await get_user(tg_id)
+    lang = user.language if user and user.language else 'en'
+
+    text = texts.settings_text.get(lang, texts.settings_text['en'])
+
+    keyboard = await keyboards.get_settings_keyboard(lang)
+
+    await callback.message.edit_text(text, reply_markup=keyboard)
+
+@router.callback_query(F.data == "change_lang")
+async def change_language_handler(callback: CallbackQuery):
+    tg_id = callback.from_user.id
+    user = await get_user(tg_id)
+    lang = user.language if user and user.language else 'en'
+
+    text = texts.choose_language_text.get(lang, texts.choose_language_text['en'])
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="English", callback_data="lang_en")
+            ],
+            [
+                InlineKeyboardButton(text="Русский", callback_data="lang_ru")
+            ],
+            [
+                InlineKeyboardButton(text="Português", callback_data="lang_pt")
+            ],
+            [
+                InlineKeyboardButton(text="Français", callback_data="lang_fr")
+            ],
+            [
+                InlineKeyboardButton(text="Italiano", callback_data="lang_it")
+            ]
+        ]
+    )
+
+
+
+    await callback.message.edit_text(text, reply_markup=keyboard)
+
 
 
 

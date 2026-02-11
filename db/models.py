@@ -48,7 +48,7 @@ class SiteCopy(Base):
 
     message_id: Mapped[int] = mapped_column(Integer)
 
-    status: Mapped[bool] = mapped_column(Boolean, default=False)
+    status: Mapped[str] = mapped_column(String)
 
 
 
