@@ -1,3 +1,4 @@
+from db.crud.user import get_sub
 from handlers.config import prices
 
 main_menu_text = {
@@ -40,14 +41,17 @@ invalid_url = {
     'it': "❌ <b>Formato URL non valido</b>\n\nSi prega di inviare un URL valido nel formato:\n<code>http://example.com</code> o <code>https://example.com</code>"
 }
 
-async def get_profile_text(lang: str, tokens: int, sub_days: int) -> str:
+async def get_profile_text(lang: str, tokens: int, sub_days: int, tg_id: int) -> str:
+    sub = await get_sub(tg_id=tg_id)
+
     texts = {
-        "ru": f"👤 <b>Ваш профиль</b>\n\n💰 Токены: <b>{tokens}</b>\n📅 Дней подписки: <b>{sub_days}</b>",
-        "en": f"👤 <b>Your profile</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 Subscription days: <b>{sub_days}</b>",
-        "pt": f"👤 <b>Seu perfil</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 Dias de assinatura: <b>{sub_days}</b>",
-        "fr": f"👤 <b>Votre profil</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 Jours d'abonnement: <b>{sub_days}</b>",
-        "it": f"👤 <b>Il tuo profilo</b>\n\n💰 Token: <b>{tokens}</b>\n📅 Giorni di abbonamento: <b>{sub_days}</b>"
+        f"ru": f"👤 <b>Ваш профиль</b>\n\n💰 Токены: <b>{tokens}</b>\n 📅 {f'Подписка истекает через: <b>{sub_days}</b>' if sub > 0 else 'Нет активной подписки'}",
+        f"en": f"👤 <b>Your profile</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 {f'Subscription expires in: <b>{sub_days}</b>' if sub > 0 else 'No active subscription'}",
+        f"pt": f"👤 <b>Seu perfil</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 {f'Assinatura expira em: <b>{sub_days}</b>' if sub > 0 else 'Sem assinatura ativa'}",
+        f"fr": f"👤 <b>Votre profil</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 {f'abonnement expire dans: <b>{sub_days}</b>' if sub > 0 else 'Aucun abonnement actif'}",
+        f"it": f"👤 <b>Il tuo profilo</b>\n\n💰 Tokens: <b>{tokens}</b>\n📅 {f'Abbonamento scade tra: <b>{sub_days}</b>' if sub > 0 else 'Nessun abbonamento attivo'}"
     }
+
     return texts.get(lang, texts['en'])
 
 deposit_text = {

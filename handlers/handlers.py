@@ -350,7 +350,7 @@ async def profile_handler(callback: CallbackQuery):
 
 
 
-    text = await texts.get_profile_text(lang, tokens, sub_days)
+    text = await texts.get_profile_text(lang, tokens, sub_days, tg_id)
 
     await callback.message.edit_text(text, reply_markup=await keyboards.get_profile_keyboard(lang))
 

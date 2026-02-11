@@ -43,17 +43,5 @@ async def mark_as_deleted(site_id):
             site.status = 'deactive'
             await session.commit()
 
-# async def add():
-#     async with async_session() as session:
-#         site = SiteCopy(
-#             tg_id=873034839,
-#             date=datetime.utcnow(),
-#             url="https://www.golaika.ru/remont-bytovoy-tehniki/",
-#             message_id=112,
-#             status='active'
-#         )
-#
-#         session.add(site)
-#
-#         await session.commit()
+
 

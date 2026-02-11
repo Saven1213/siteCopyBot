@@ -22,6 +22,7 @@ import sys
 from dotenv import load_dotenv
 
 from scheduler.delete_zips_func import delete_all_active_messages
+from scheduler.reduce_days_sub import reduce_days_sub
 
 load_dotenv()
 
@@ -47,7 +48,8 @@ async def main():
     await create_db()
 
 
-    scheduler.add_job(delete_all_active_messages, 'interval', seconds=10, args=[bot])
+    scheduler.add_job(delete_all_active_messages, 'interval', minutes=10, args=[bot])
+    scheduler.add_job(reduce_days_sub, 'interval', days=1)
 
     scheduler.start()
 

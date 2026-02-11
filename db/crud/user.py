@@ -92,3 +92,20 @@ async def reduce_tokens(tg_id, amount) -> None:
         if user:
             user.tokens = max(user.tokens - amount, 0)
             await session.commit()
+
+async def get_active_subscriptions():
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.sub_days > 0))
+        users = res.scalars().all()
+
+        return users
+
+async  def update_subscription(user_id: int, days_left: int):
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.id == user_id))
+        user = res.scalar_one_or_none()
+
+        if user:
+            user.sub_days = days_left
+            await session.commit()
+
