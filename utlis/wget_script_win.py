@@ -8,8 +8,9 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 
-WIN_BASE_DIR = Path("C:/Users/andre/PycharmProjects/copySiteBot")
-SITES_DIR = WIN_BASE_DIR / "sites"
+# WIN_BASE_DIR = Path("C:/Users/andre/PycharmProjects/copySiteBot")
+SITES_DIR = Path("/app/sites")
+# SITES_DIR = WIN_BASE_DIR / "sites"
 SITES_DIR.mkdir(exist_ok=True)
 
 
