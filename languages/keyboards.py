@@ -1,6 +1,7 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 
+
 async def get_main_menu_keyboard(lang) -> InlineKeyboardMarkup:
     """
     Возвращает основное меню в виде InlineKeyboardMarkup.
@@ -103,11 +104,173 @@ async def get_profile_keyboard(lang) -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text=texts.get('deposit'), callback_data="deposit")
             ],
             [
-                InlineKeyboardButton(text=texts.get('back'), callback_data="main_menu")
+                InlineKeyboardButton(text=texts.get('back'), callback_data="main")
             ]
         ]
     )
 
     return profile_keyboard
 
+async def get_deposit_keyboard(lang):
+    """
+    Возвращает клавиатуру для пополнения баланса.
+    """
 
+    languages = {
+        "ru": {'sub': 'Подписка 990 рублей в месяц', 'token': 'Покупка токена 299 рублей', 'back': 'Назад'},
+        "en": {'sub': 'Subscription 12 USD per month', 'token': 'Buy token 5 USD', 'back': 'Back'},
+        "pt": {'sub': 'Assinatura 12 USD por mês', 'token': 'Comprar token 5 USD', 'back': 'Voltar'},
+        "fr": {'sub': 'Abonnement 12 USD par mois', 'token': 'Acheter des token 5 USD', 'back': 'Retour'},
+        "it": {'sub': 'Abbonamento 12 USD al mese', 'token': 'Acquista token 5 USD', 'back': 'Indietro'},
+    }
+
+
+    texts = languages.get(lang, languages['en'])
+
+    deposit_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=texts.get('sub'), callback_data="buy_subscribe")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('token'), callback_data="buy_tokens")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('back'), callback_data="main")
+            ]
+        ]
+    )
+
+    return deposit_keyboard
+
+async def get_buy_subscribe_keyboard(lang) -> InlineKeyboardMarkup:
+    """
+    Возвращает клавиатуру для покупки подписки.
+    """
+
+    languages = {
+        "ru": {'30': '30 дней', '90': '3 месяца', '180': '6 месяцев', '365': '12 месяцев', 'back': 'Назад'},
+        "en": {'30': '30 days', '90': '3 months', '180': '6 months', '365': '12 months', 'back': 'Back'},
+        "pt": {'30': '30 dias', '90': '3 meses', '180': '6 meses', '365': '12 meses', 'back': 'Voltar'},
+        "fr": {'30': '30 jours', '90': '3 mois', '180': '6 mois', '365': '12 mois', 'back': 'Retour'},
+        "it": {'30': '30 giorni', '90': '3 mesi', '180': '6 mesi', '365': '12 mesi', 'back': 'Indietro'},
+    }
+
+    texts = languages.get(lang, languages['en'])
+
+    subscribe_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=texts.get('30'), callback_data=f"buy_subscribe-30")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('90'), callback_data=f"buy_subscribe-90")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('180'), callback_data=f"buy_subscribe-180")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('365'), callback_data=f"buy_subscribe-365")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('back'), callback_data=f"deposit")
+            ]
+        ]
+    )
+
+    return subscribe_keyboard
+
+async def choose_pay(lang) -> InlineKeyboardMarkup:
+    """
+    Возвращает клавиатуру для выбора способа оплаты.
+    """
+
+    languages = {
+        "ru": {'qiwi': 'Qiwi', 'yoomoney': 'YooMoney', 'back': 'Назад'},
+        "en": {'qiwi': 'Qiwi', 'yoomoney': 'YooMoney', 'back': 'Back'},
+        "pt": {'qiwi': 'Qiwi', 'yoomoney': 'YooMoney', 'back': 'Voltar'},
+        "fr": {'qiwi': 'Qiwi', 'yoomoney': 'YooMoney', 'back': 'Retour'},
+        "it": {'qiwi': 'Qiwi', 'yoomoney': 'YooMoney', 'back': 'Indietro'},
+    }
+
+    texts = languages.get(lang, languages['en'])
+
+    pay_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=texts.get('qiwi'), callback_data="pay_qiwi")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('yoomoney'), callback_data="pay_yoomoney")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('back'), callback_data="deposit")
+            ]
+        ]
+    )
+
+    return pay_keyboard
+
+async def get_pay_keyboard(lang, amount, payload_type) -> InlineKeyboardMarkup:
+    """
+    Возвращает клавиатуру для оплаты.
+    """
+
+    languages = {
+        "ru": {'pay': 'Оплатить', 'back': 'Назад'},
+        "en": {'pay': 'Pay', 'back': 'Back'},
+        "pt": {'pay': 'Pagar', 'back': 'Voltar'},
+        "fr": {'pay': 'Payer', 'back': 'Retour'},
+        "it": {'pay': 'Paga', 'back': 'Indietro'},
+    }
+
+    texts = languages.get(lang, languages['en'])
+
+    pay_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=texts.get('pay'), callback_data=f"confirm_pay-{amount}-{payload_type}")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('back'), callback_data="choose_pay")
+            ]
+        ]
+    )
+
+    return pay_keyboard
+
+async def get_buy_tokens_keyboard(lang) -> InlineKeyboardMarkup:
+    """
+    Возвращает клавиатуру для покупки токенов.
+    """
+
+    languages = {
+        "ru": {'buy_1': 'Купить 1 токен', 'buy_3': 'Купить 3 токена', 'write':'Ввести самостоятельно', 'back': 'Назад'},
+        "en": {'buy_1': 'Buy 1 token', 'buy_3': 'Buy 3 tokens', 'back': 'Back'},
+        "pt": {'buy_1': 'Comprar 1 token', 'buy_3': 'Comprar 3 tokens', 'back': 'Voltar'},
+        "fr": {'buy_1': 'Acheter 1 token', 'buy_3': 'Acheter 3 tokens', 'back': 'Retour'},
+        "it": {'buy_1': 'Acquista 1 token', 'buy_3': 'Acquista 3 token', 'back': 'Indietro'},
+    }
+
+
+
+    texts = languages.get(lang, languages['en'])
+
+    buy_tokens_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text=texts.get('buy_1'), callback_data="pay_tokens-1")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('buy_3'), callback_data="pay_tokens-3")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('write'), callback_data="write_tokens")
+            ],
+            [
+                InlineKeyboardButton(text=texts.get('back'), callback_data="deposit")
+            ]
+        ]
+    )
+
+    return buy_tokens_keyboard

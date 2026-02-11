@@ -12,3 +12,6 @@ build/
 
 alembic.ini
 alembic/
+
+handlers/config.py
+sites/

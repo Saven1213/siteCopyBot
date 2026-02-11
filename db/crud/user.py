@@ -65,3 +65,30 @@ async def reduce_tokens(tg_id: int, amount: int):
         if user:
             user.tokens = max(user.tokens - amount, 0)
             await session.commit()
+
+async def add_sub(tg_id: int, days: int):
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        if user:
+            user.sub_days += days
+            await session.commit()
+
+async def add_tokens(tg_id, amount) -> None:
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        if user:
+            user.tokens += amount
+            await session.commit()
+
+async def reduce_tokens(tg_id, amount) -> None:
+    async with async_session() as session:
+        res = await session.execute(select(User).where(User.tg_id == tg_id))
+        user = res.scalar_one_or_none()
+
+        if user:
+            user.tokens = max(user.tokens - amount, 0)
+            await session.commit()
