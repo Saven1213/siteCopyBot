@@ -28,7 +28,7 @@ load_dotenv()
 
 TOKEN = str(os.getenv("BOT_TOKEN"))
 
-scheduler = AsyncIOScheduler(timezone='UTC')
+scheduler = AsyncIOScheduler(timezone='UTC', misfire_grace_time=60, coalesce=True)
 
 
 

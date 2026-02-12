@@ -8,7 +8,7 @@ from aiogram.types import FSInputFile
 import logging
 
 from db.crud.site import add_site
-from utlis.wget_script_win import copy_site, zip_site
+from utlis.wget_script import copy_site, zip_site
 
 
 from aiogram import Router, F, Bot
