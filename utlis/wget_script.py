@@ -3,9 +3,9 @@ import asyncio
 import shutil
 from aiogram.types import FSInputFile
 
-# BASE_DIR = Path(__file__).resolve().parent.parent
-# SITES_DIR = BASE_DIR / "sites"
-SITES_DIR = Path("/app/sites")
+BASE_DIR = Path(__file__).resolve().parent.parent
+SITES_DIR = BASE_DIR / "sites"
+# SITES_DIR = Path("/app/sites")
 SITES_DIR.mkdir(exist_ok=True)
 
 
@@ -15,10 +15,6 @@ async def copy_site(url: str, tg_id: int) -> Path:
 
     cmd = [
         "wget",
-        "--quota=50m",
-        "--timeout=10",
-        "--wait=1",
-        "--limit-rate=500k",
         "-r",
         "-l", "7",
         "-k",
